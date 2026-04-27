@@ -22,6 +22,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'activesupport'
   spec.add_dependency 'gyoku'
   spec.add_dependency 'http-rest_client'
+  spec.add_dependency 'ostruct'
 
   spec.add_development_dependency 'bundler'
   spec.add_development_dependency 'ffaker'

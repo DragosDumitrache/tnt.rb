@@ -1,7 +1,10 @@
+require 'active_support/isolated_execution_state'
+require 'active_support/xml_mini'
 require 'active_support/core_ext/hash/conversions'
 require 'active_support/core_ext/hash/keys'
 require 'http/rest_client'
 require 'gyoku'
+require 'ostruct'
 
 # TNT HTTP API Client
 module TNT
@@ -72,7 +75,9 @@ module TNT
     def self.parse_response(response)
       Hash.from_xml(response.body.to_s).deep_transform_keys(&:downcase)
     rescue StandardError
-      [response.body.to_s.split(':')].to_h.deep_transform_keys(&:downcase)
+      parts = response.body.to_s.split(':', 2)
+      hash = parts.size == 2 ? { parts.first => parts.last } : { 'raw' => parts.first }
+      hash.deep_transform_keys(&:downcase)
     end
   end
 
