@@ -98,4 +98,44 @@ RSpec.describe TNT do
       )
     end
   end
+
+  describe '.parse_response' do
+    let(:response) { Struct.new(:body).new(body) }
+
+    context 'with valid XML' do
+      let(:body) { '<document><create><success>Y</success><conref>LNT123</conref></create></document>' }
+
+      it 'parses XML into a downcased hash' do
+        result = TNT::Resource.parse_response(response)
+        expect(result).to eq({ 'document' => { 'create' => { 'success' => 'Y', 'conref' => 'LNT123' } } })
+      end
+    end
+
+    context 'with a single key:value response' do
+      let(:body) { 'COMPLETE:abc123' }
+
+      it 'parses into a hash' do
+        result = TNT::Resource.parse_response(response)
+        expect(result).to eq({ 'complete' => 'abc123' })
+      end
+    end
+
+    context 'with a response containing multiple colons' do
+      let(:body) { 'COMPLETE:abc:123:456' }
+
+      it 'splits only on the first colon' do
+        result = TNT::Resource.parse_response(response)
+        expect(result).to eq({ 'complete' => 'abc:123:456' })
+      end
+    end
+
+    context 'with a response containing no colon' do
+      let(:body) { 'some error message' }
+
+      it 'returns a hash without raising' do
+        result = TNT::Resource.parse_response(response)
+        expect(result).to eq({ 'raw' => 'some error message' })
+      end
+    end
+  end
 end
